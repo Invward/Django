@@ -1,0 +1,6 @@
+<h1>List Specialities</h1>
+<ul>
+    {% for spec in specialities %}
+    <li><a href="{% url 'speciality_by_id' spec.pk %}">{{spec.name}}</a></li>
+    {% endfor %}
+</ul>

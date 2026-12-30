@@ -1,9 +1,23 @@
 from django.urls import path
-from .views import AddSpecialityView, detailSpeciality, home, list_specialitiesView
+
+from AccountApp.views import (
+    AnnulerRdv,
+    DeleteRdv,
+    DetailMedecin,
+    ListMedecin,
+    ListPatient,
+    MesRdv,
+    UpdateRdv,
+    bonjour,
+)
 
 urlpatterns = [
-    path("home/<str:name>/", home, name="homePage"),
-    path("specialities/", list_specialitiesView.as_view(), name="list_specialities"),
-    path("specialities/<int:id>/", detailSpeciality, name="speciality_by_id"),
-    path("specialities/create/", AddSpecialityView.as_view(), name="add_speciality"),
+    path('bonjour/<str:classe>/', bonjour, name='bonjour'),
+    path('medecins/', ListMedecin.as_view(), name='list_medecins'),
+    path('medecins/<int:id>/', DetailMedecin, name='detail_medecin'),
+    path('patients/', ListPatient.as_view(), name='list_patients'),
+    path('patients/<int:patient_id>/rdv/', MesRdv, name='mes_rdv'),
+    path('patients/rdv/<int:pk>/modifier/', UpdateRdv.as_view(), name='update_rdv'),
+    path('patients/rdv/<int:pk>/annuler/', AnnulerRdv, name='annuler_rdv'),
+    path('patients/rdv/<int:pk>/supprimer/', DeleteRdv.as_view(), name='delete_rdv'),
 ]

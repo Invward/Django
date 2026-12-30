@@ -1,53 +1,49 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from AccountApp.models import Doctor, Patient, Speciality, User
-from AppointmentApp.models import Appointment
+from AccountApp.models import Doctor, Patient, Specialty, User
+from AppointmentApp.admin import AppointmentInline
+
+
+@admin.register(Specialty)
+class SpecialtyAdmin(admin.ModelAdmin):
+    list_display = ('name',)
+    search_fields = ('name',)
+    ordering = ('name',)
 
 
 @admin.register(User)
-class UserAdminPerso(UserAdmin):
+class CustomUserAdmin(UserAdmin):
     add_fieldsets = UserAdmin.add_fieldsets + (
-        ("Information", {
-            "fields": ("email", "first_name", "last_name")
-        }),
+        ('Informations personnelles', {'fields': ('first_name', 'last_name', 'email')}),
     )
 
 
-class AppointmentStacked(admin.StackedInline):
-    model = Appointment
-    extra = 1
-
-
 @admin.register(Doctor)
-class DoctorPersoClass(admin.ModelAdmin):
-    list_display = ("username", "first_name", "last_name", "license_number", "phone", "is_active")
-    search_fields = ("username", "first_name", "last_name", "license_number")
-    list_filter = ("is_active", "specialites")
-    filter_horizontal = ("specialites",)
-    inlines = [AppointmentStacked]
+class DoctorAdmin(admin.ModelAdmin):
+    list_display = ('last_name', 'first_name', 'license_number', 'phone')
+    list_filter = ('specialties',)
+    search_fields = ('license_number', 'last_name', 'first_name')
+    ordering = ('last_name',)
+    fieldsets = (
+        ('Compte', {'fields': ('username', 'first_name', 'last_name', 'email')}),
+        ('Médecin', {'fields': ('license_number', 'phone', 'specialties')}),
+    )
 
-    def save_model(self, request, obj, form, change):
-        if not change:
-            obj.set_password(obj.password)
-        return super().save_model(request, obj, form, change)
+    def get_readonly_fields(self, request, obj=None):
+        return ('license_number',) if obj else ()
 
 
 @admin.register(Patient)
-class PatientPersoClass(admin.ModelAdmin):
-    list_display = ("username", "first_name", "last_name", "national_id", "phone", "birth_date")
-    search_fields = ("username", "first_name", "last_name", "national_id")
-    list_filter = ("is_active", "birth_date")
-    inlines = [AppointmentStacked]
+class PatientAdmin(admin.ModelAdmin):
+    list_display = ('last_name', 'first_name', 'national_id', 'phone', 'birth_date')
+    search_fields = ('last_name', 'first_name', 'national_id')
+    ordering = ('last_name',)
+    inlines = [AppointmentInline]
+    fieldsets = (
+        ('Compte', {'fields': ('username', 'first_name', 'last_name', 'email')}),
+        ('Patient', {'fields': ('national_id', 'phone', 'birth_date')}),
+    )
 
-    def save_model(self, request, obj, form, change):
-        if not change:
-            obj.set_password(obj.password)
-        return super().save_model(request, obj, form, change)
-
-
-@admin.register(Speciality)
-class SpecialityPersoClass(admin.ModelAdmin):
-    list_display = ("name", "created_at", "updated_at")
-    search_fields = ("name",)
-    ordering = ("name",)
+    def get_readonly_fields(self, request, obj=None):
+        return ('national_id',) if obj else ()
